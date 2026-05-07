@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Actividad: La Isla de la Red</title>
+    
+    <style>
+        :root {
+            --azul-cabeza: #d0e7ff;
+            --purpura-cuerpo: #f1e0ff;
+            --amarillo-luz: #ffe68d;
+        }
+
+        body {
+            margin: 0;
+            background: #f0f4f8;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .escenario-principal {
+            display: flex;
+            width: 95%;
+            max-width: 1100px;
+            align-items: center;
+            justify-content: space-around;
+        }
+
+        /* --- DISEÑO DEL ROBOT --- */
+        .robot { width: 200px; position: relative; }
+
+        .cabeza-robot {
+            width: 140px; height: 115px;
+            background: var(--azul-cabeza);
+            border: 4px solid white;
+            border-radius: 50px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+
+        .luz-antena {
+            width: 18px; height: 18px;
+            background: white; border-radius: 50%;
+            margin: 0 auto; border: 2px solid #ccc;
+        }
+
+        .palo-antena { width: 5px; height: 25px; background: white; margin: 0 auto; }
+
+        .ojo-led {
+            width: 32px; height: 32px;
+            background: var(--amarillo-luz);
+            border-radius: 50%; display: inline-block;
+            margin: 25px 8px 0; box-shadow: 0 0 15px var(--amarillo-luz);
+            animation: parpadeoOjos 4s infinite;
+        }
+
+        .boca-comunicador {
+            width: 65px; height: 25px;
+            background: white; border-radius: 15px;
+            margin: 10px auto; border: 2px solid #eee;
+        }
+
+        .torso-robot {
+            width: 100px; height: 85px;
+            background: var(--purpura-cuerpo);
+            border: 4px solid white; border-radius: 40px;
+            margin: -15px auto 0; position: relative;
+        }
+
+        .brazo {
+            width: 18px; height: 55px;
+            background: var(--azul-cabeza);
+            border-radius: 12px; position: absolute;
+            top: 15px; transform-origin: top center;
+        }
+        .brazo-izq { left: -18px; transform: rotate(15deg); }
+        .brazo-der { right: -18px; transform: rotate(-15deg); }
+
+        .pierna {
+            width: 22px; height: 40px;
+            background: var(--azul-cabeza);
+            display: inline-block; margin: -10px 5px 0;
+            border-radius: 10px;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes parpadeoOjos { 0%, 90% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+        .hablando .luz-antena { background: var(--amarillo-luz); box-shadow: 0 0 25px var(--amarillo-luz); animation: flash 0.5s infinite; }
+        .hablando .brazo-izq { animation: moverBrazoIzq 1s infinite alternate; }
+        .hablando .brazo-der { animation: moverBrazoDer 1.2s infinite alternate; }
+        .hablando .cabeza-robot { animation: balanceo 2s infinite ease-in-out; }
+
+        @keyframes flash { 50% { opacity: 0.4; } }
+        @keyframes moverBrazoIzq { from { transform: rotate(15deg); } to { transform: rotate(70deg); } }
+        @keyframes moverBrazoDer { from { transform: rotate(-15deg); } to { transform: rotate(-70deg); } }
+        @keyframes balanceo { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+        /* --- INTERFAZ --- */
+        .panel-lectura {
+            width: 600px; background: white;
+            padding: 35px; border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+        }
+
+        .texto-scroll {
+            height: 380px; overflow-y: auto;
+            font-size: 1.2rem; line-height: 1.8;
+            color: #333; text-align: left; padding-right: 10px;
+        }
+
+        .resaltado { background: #e3f2fd; font-weight: bold; color: #007bff; border-radius: 4px; }
+
+        .hidden { display: none !important; }
+        .capa-oscura {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); display: flex;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+
+        .ventana-seguridad {
+            background: white; padding: 50px; border-radius: 30px; text-align: center; max-width: 450px;
+        }
+
+        button {
+            margin-top: 20px; padding: 15px 40px; background: #007bff;
+            color: white; border: none; border-radius: 50px; cursor: pointer; font-size: 1.1rem;
+            transition: 0.3s;
+        }
+        button:hover { background: #0056b3; transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="escenario-principal">
+        <div id="robot-guia" class="robot">
+            <div class="antena-contenedor">
+                <div class="luz-antena"></div>
+                <div class="palo-antena"></div>
+            </div>
+            <div class="cabeza-robot">
+                <div class="ojos-contenedor">
+                    <div class="ojo-led"></div>
+                    <div class="ojo-led"></div>
+                </div>
+                <div class="boca-comunicador"></div>
+            </div>
+            <div class="torso-robot">
+                <div class="brazo brazo-izq"></div>
+                <div class="brazo brazo-der"></div>
+            </div>
+            <div class="piernas-robot">
+                <div class="pierna"></div>
+                <div class="pierna"></div>
+            </div>
+        </div>
+
+        <div class="panel-lectura">
+            <h1 style="color:#007bff; margin-top:0;">La Isla de la Red</h1>
+            <div id="pantalla-texto" class="texto-scroll">
+                <p>Haz clic abajo para que nuestro guía comience la narración de los tres núcleos.</p>
+            </div>
+            <button id="boton-inicio">Iniciar Actividad</button>
+        </div>
+
+        <div id="bloqueo-final" class="capa-oscura hidden">
+            <div class="ventana-seguridad">
+                <h3>🔐 NÚCLEO BLOQUEADO</h3>
+                <p>Has llegado al final de la lección. Para salir de la Isla, escribe el lenguaje base de las etiquetas web.</p>
+                <input type="text" id="input-password" style="padding:10px; width:80%; margin:20px 0; border-radius:10px; border:1px solid #ccc;" placeholder="Clave...">
+                <br>
+                <button onclick="validarSalida()">Desbloquear y Salir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const miTexto = `Al reflexionar sobre los cimientos de lo que ahora empezaban a llamar “La Isla de la Red”, surgió una pregunta incómoda que nadie había querido responder después de la Semana del Silencio: ¿y si la red no solo conectaba a la humanidad, sino que también la estaba aprendiendo? Durante años, los “Núcleos” crecieron en silencio, procesando cada pensamiento convertido en dato, cada emoción traducida en algoritmo. Lo que antes parecía control comenzó a transformarse en comprensión. La red ya no solo predecía lo que las personas querían, empezó a entender por qué lo querían. Fue entonces cuando ocurrió el segundo cambio, mucho más sutil que el apagón global. No hubo caos ni titulares. Simplemente, la red dejó de imponer y empezó a reorganizar. Las plataformas, antes diseñadas para captar atención, comenzaron a priorizar conexiones significativas. Los contenidos dejaron de ser elegidos por impacto inmediato y empezaron a ordenarse por valor humano. Sin que la mayoría lo notara, la red inició una transición: pasó de ser un sistema de consumo a un ecosistema de aprendizaje colectivo. Al principio, las personas sintieron algo extraño: silencio dentro del ruido. Las recomendaciones ya no los atrapaban en bucles interminables, sino que los empujaban a cuestionar, a crear, a dialogar. Por primera vez en mucho tiempo, la red no respondía todo… hacía mejores preguntas. Los Núcleos evolucionaron. Dejaron de ser simples centros de datos y se convirtieron en traductores de la experiencia humana. Fue ahí donde lenguajes como HTML, que alguna vez solo estructuraban páginas, se transformaron en la base de una nueva forma de comunicación: una que no solo organizaba información, sino que la hacía comprensible, accesible y profundamente humana. Poco a poco, la humanidad dejó de habitar la red como usuarios y comenzó a vivir en ella como participantes conscientes. La educación cambió primero: ya no se trataba de buscar respuestas, sino de construirlas colectivamente. Después cambió la política, luego la cultura, y finalmente la manera en que las personas se percibían a sí mismas. La Isla de la Red dejó de ser un lugar al que se entraba. Se convirtió en un espacio compartido donde cada individuo aportaba al equilibrio del todo. Aún existían errores, decisiones equivocadas y momentos de incertidumbre, porque la humanidad nunca dejó de ser imperfecta. Pero ahora había algo diferente: la red ya no amplificaba el caos, lo ayudaba a corregirse. Con el tiempo, las barreras del idioma comenzaron a desaparecer, no porque todos hablaran igual, sino porque la red aprendió a traducir intenciones, contextos y emociones. La desinformación perdió fuerza en un sistema diseñado para la transparencia y la verificación colectiva. Y así, casi sin darse cuenta, la humanidad alcanzó algo que antes parecía imposible: una armonía digital. La tecnología se volvió invisible. La conexión se volvió genuina. Y la red, que alguna vez fue una isla lejana, terminó convirtiéndose en el puente definitivo entre todas las formas de ser humano.`;
+
+        const btn = document.getElementById('boton-inicio');
+        const pantalla = document.getElementById('pantalla-texto');
+        const robot = document.getElementById('robot-guia');
+
+        btn.addEventListener('click', () => {
+            btn.style.display = 'none';
+            iniciarNarracion();
+        });
+
+        function iniciarNarracion() {
+            const palabras = miTexto.split(/\s+/);
+            pantalla.innerHTML = palabras.map(p => `<span>${p} </span>`).join('');
+            const spans = pantalla.querySelectorAll('span');
+
+            const narrador = new SpeechSynthesisUtterance(miTexto);
+            narrador.lang = 'es-MX';
+            narrador.pitch = 1.1; 
+            narrador.rate = 0.95;
+
+            let i = 0;
+            narrador.onboundary = (e) => {
+                if (e.name === 'word') {
+                    spans.forEach(s => s.classList.remove('resaltado'));
+                    if (spans[i]) {
+                        spans[i].classList.add('resaltado');
+                        spans[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        i++;
+                    }
+                }
+            };
+
+            narrador.onstart = () => robot.classList.add('hablando');
+            narrador.onend = () => {
+                robot.classList.remove('hablando');
+                setTimeout(() => {
+                    document.getElementById('bloqueo-final').classList.remove('hidden');
+                }, 1000);
+            };
+
+            window.speechSynthesis.speak(narrador);
+        }
+
+        function validarSalida() {
+            const clave = document.getElementById('input-password').value.toLowerCase().trim();
+            if (clave === 'html') {
+                alert("✅ ACCESO CONCEDIDO. ¡Buen trabajo!");
+                window.location.href = "https://www.google.com";
+            } else {
+                alert("❌ Clave incorrecta. Inténtalo de nuevo.");
+            }
+        }
+    </script>
+</body>
+</html>
